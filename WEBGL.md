@@ -11,12 +11,12 @@ usual `tensorboard` command and Python API. It requires `setuptools<82`
 because TensorBoard 2.20 imports `pkg_resources`.
 
 ```sh
-python -m pip install 'https://github.com/nv-quan/tensorboard/releases/download/v2.20.0-webgl.1/tensorboard-2.20.0%2Bwebgl.1-py3-none-any.whl'
+python -m pip install 'https://raw.githubusercontent.com/nv-quan/tensorboard/030c7646e5f5e9a63b733b455742b7e00f3408e9/tensorboard-2.20.0%2Bwebgl.1-py3-none-any.whl#sha256=ad37e7ee5bd0a99c677973a6c1ce4f731bb463e8394f70e3bfc099974ccba58e'
 tensorboard --logdir /path/to/events
 ```
 
-The [release](https://github.com/nv-quan/tensorboard/releases/tag/v2.20.0-webgl.1)
-includes the compiled frontend. The remaining steps are for development.
+The wheel includes the compiled frontend and is pinned to a commit on the
+[`wheels` branch](https://github.com/nv-quan/tensorboard/tree/wheels). The remaining steps are for development.
 
 ## Preview a source build
 
