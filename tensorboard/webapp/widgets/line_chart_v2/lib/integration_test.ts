@@ -56,6 +56,19 @@ describe('line_chart_v2/lib/integration test', () => {
   });
 
   describe('render', () => {
+    it('cancels a queued draw and ignores stale callbacks after disposal', () => {
+      const cancel = spyOn(self, 'cancelAnimationFrame');
+      rafSpy.and.returnValue(42);
+      chart.setData([createSeries('line', (index) => index)]);
+      const draw = rafSpy.calls.mostRecent().args[0];
+      const before = (callbacks.onDrawEnd as jasmine.Spy).calls.count();
+      chart.dispose();
+      chart.dispose();
+      draw(0);
+      expect(cancel).toHaveBeenCalledOnceWith(42);
+      expect(callbacks.onDrawEnd).toHaveBeenCalledTimes(before);
+    });
+
     it('renders data', () => {
       chart.setMetadata({
         line: buildMetadata({id: 'line', visible: true}),
@@ -463,6 +476,30 @@ describe('line_chart_v2/lib/integration test', () => {
   });
 
   describe('webgl', () => {
+    it('releases the context without requesting recovery on disposal', async () => {
+      const canvas = document.createElement('canvas');
+      const gl = canvas.getContext('webgl2');
+      if (!gl?.getExtension('WEBGL_lose_context')) {
+        pending('WebGL context loss extension unavailable');
+        return;
+      }
+      const lost = new Promise((resolve) => {
+        canvas.addEventListener('webglcontextlost', resolve);
+      });
+      chart = new ChartImpl({
+        type: RendererType.WEBGL,
+        container: canvas,
+        callbacks,
+        domDimension: {width: 200, height: 100},
+        useDarkMode: false,
+        devicePixelRatio: 1,
+      });
+      chart.dispose();
+      await lost;
+      expect(gl.isContextLost()).toBe(true);
+      expect(callbacks.onContextLost).not.toHaveBeenCalled();
+    });
+
     it('invokes onContextLost after losing webgl context', async () => {
       const canvas = document.createElement('canvas');
       chart = new ChartImpl({

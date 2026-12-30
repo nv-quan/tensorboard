@@ -105,6 +105,8 @@ function createPortHandler(port: MessagePort, initMessage: InitMessage) {
         break;
       }
       case HostToGuestEvent.DISPOSED: {
+        port.onmessage = null;
+        port.close();
         lineChart.dispose();
         break;
       }

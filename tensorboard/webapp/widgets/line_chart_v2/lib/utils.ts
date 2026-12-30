@@ -36,6 +36,7 @@ let cachedIsWebGl2Supported = false;
     });
     const context = canvas.getContext('webgl2');
     cachedIsWebGl2Supported = Boolean(context);
+    context?.getExtension('WEBGL_lose_context')?.loseContext();
   }
 }
 
@@ -43,13 +44,19 @@ function isWebGl2Supported(): boolean {
   return cachedIsWebGl2Supported;
 }
 
+// The probe itself consumes a context. Run it at most once per page, never
+// once per chart or per run selection.
+let offscreenSupported: boolean | undefined;
 function isWebGl2OffscreenCanvasSupported(): boolean {
+  if (offscreenSupported !== undefined) return offscreenSupported;
   if (!self.hasOwnProperty('OffscreenCanvas')) {
     return false;
   }
   // Safari 16.4 rolled out OffscreenCanvas support but without webgl2 support.
   const context = new OffscreenCanvas(0, 0).getContext('webgl2');
-  return Boolean(context);
+  offscreenSupported = Boolean(context);
+  context?.getExtension('WEBGL_lose_context')?.loseContext();
+  return offscreenSupported;
 }
 
 function arePolylinesEqual(lineA: Polyline, lineB: Polyline) {

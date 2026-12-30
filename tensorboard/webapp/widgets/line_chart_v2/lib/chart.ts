@@ -84,7 +84,15 @@ export class ChartImpl implements Chart {
     this.resize(option.domDimension);
   }
 
-  dispose(): void {}
+  private disposed = false;
+  private frameId = 0;
+
+  dispose(): void {
+    if (this.disposed) return;
+    this.disposed = true;
+    if (this.shouldRepaint) self.cancelAnimationFrame(this.frameId);
+    this.renderer.dispose();
+  }
 
   setXScaleType(type: ScaleType) {
     this.coordinator.setXScale(createScale(type));
@@ -152,10 +160,11 @@ export class ChartImpl implements Chart {
   private shouldRepaint = false;
 
   private scheduleRepaint() {
-    if (this.shouldRepaint) return;
+    if (this.disposed || this.shouldRepaint) return;
 
     this.shouldRepaint = true;
-    util.requestAnimationFrame(() => {
+    this.frameId = util.requestAnimationFrame(() => {
+      if (this.disposed) return;
       this.repaint();
       this.shouldRepaint = false;
     });

@@ -88,6 +88,7 @@ yarn_install(
     data = [
         "//patches:@angular+build-tooling+0.0.0-7d103b83a07f132629592fc9918ce17d42a5e382.patch",
         "//patches:@bazel+concatjs+5.7.0.patch",
+        "//patches:three+0.137.0.patch",
     ],
     # "Some rules only work by referencing labels nested inside npm packages
     # and therefore require turning off exports_directories_only."

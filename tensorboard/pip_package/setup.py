@@ -40,7 +40,7 @@ setup(
     version=tensorboard.version.VERSION.replace("-", ""),
     description="TensorBoard lets you watch Tensors Flow",
     long_description=get_readme(),
-    url="https://github.com/tensorflow/tensorboard",
+    url="https://github.com/nv-quan/tensorboard",
     author="Google Inc.",
     author_email="packages@tensorflow.org",
     # Contained modules and scripts.

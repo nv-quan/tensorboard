@@ -5,3 +5,7 @@
 *.egg-info/
 *.swp
 node_modules
+
+# Local frontend build and isolated launcher environment
+/.build/
+/.venv/

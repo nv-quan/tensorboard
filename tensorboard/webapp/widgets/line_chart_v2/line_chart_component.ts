@@ -194,6 +194,9 @@ export class LineChartComponent
   private isViewBoxChanged = true;
   private scaleUpdated = true;
   private isRenderingContextLost = false;
+  private recoveryFrame: number | null = null;
+  private retriedVisibleContext = false;
+  private useSvgFallback = false;
 
   constructor(private readonly changeDetector: ChangeDetectorRef) {}
 
@@ -347,14 +350,26 @@ export class LineChartComponent
   }
 
   private onContextLost() {
-    // Since context may be lost when the component is hidden or does not need
-    // updates, the re-creation of a new chart renderer happens lazily.
+    if (!this.lineChart) return;
     this.isRenderingContextLost = true;
+    this.lineChart.dispose();
+    this.lineChart = null;
 
-    if (this.lineChart) {
-      this.lineChart.dispose();
-      this.lineChart = null;
-    }
+    // Hidden charts already recover on their next update. A visible chart may
+    // never get another input change (e.g. a completed run with reload off).
+    if (this.disableUpdate) return;
+
+    // Retry WebGL once. Repeatedly recreating contexts at the browser limit
+    // can otherwise cause visible charts to evict one another indefinitely.
+    this.useSvgFallback = this.retriedVisibleContext;
+    this.retriedVisibleContext = true;
+    if (this.recoveryFrame !== null) return;
+    this.recoveryFrame = requestAnimationFrame(() => {
+      this.recoveryFrame = null;
+      if (this.isRenderingContextLost && !this.disableUpdate) {
+        this.updateLineChart();
+      }
+    });
   }
 
   triggerContextLostForTest() {
@@ -416,10 +431,13 @@ export class LineChartComponent
   }
 
   ngOnDestroy() {
+    if (this.recoveryFrame !== null) cancelAnimationFrame(this.recoveryFrame);
     if (this.lineChart) this.lineChart.dispose();
+    this.lineChart = null;
   }
 
   getRendererType(): RendererType {
+    if (this.useSvgFallback) return RendererType.SVG;
     return getRendererType(this.preferredRendererType);
   }
 

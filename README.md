@@ -1,5 +1,10 @@
 # TensorBoard [![GitHub Actions CI](https://github.com/tensorflow/tensorboard/workflows/CI/badge.svg)](https://github.com/tensorflow/tensorboard/actions?query=workflow%3ACI+branch%3Amaster+event%3Apush) [![GitHub Actions Nightly CI](https://github.com/tensorflow/tensorboard/workflows/nightly-release/badge.svg)](https://github.com/tensorflow/tensorboard/actions?query=workflow%3Anightly-release+branch%3Amaster) [![PyPI](https://badge.fury.io/py/tensorboard.svg)](https://badge.fury.io/py/tensorboard)
 
+> **Unofficial TensorBoard 2.20.0 fork with WebGL chart recovery**
+> This build fixes time series charts that go blank when switching runs while
+> hover values still work. It keeps GPU rendering and retries visible charts
+> after context loss. [Install the wheel or build from source](WEBGL.md).
+
 TensorBoard is a suite of web applications for inspecting and understanding your
 TensorFlow runs and graphs.
 

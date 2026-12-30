@@ -1,0 +1,7 @@
+diff --git a/node_modules/three/build/three.module.js b/node_modules/three/build/three.module.js
+index dd6c2ca..db2417a 100644
+--- a/node_modules/three/build/three.module.js
++++ b/node_modules/three/build/three.module.js
+@@ -26703 +26703 @@
+-	if ( typeof window !== 'undefined' ) animation.setContext( window );
++	if ( typeof self !== 'undefined' ) animation.setContext( self );

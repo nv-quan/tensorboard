@@ -275,10 +275,10 @@ export class ThreeRenderer implements ObjectRenderer<CacheValue> {
     canvas: HTMLCanvasElement | OffscreenCanvas,
     private readonly coordinator: ThreeCoordinator,
     devicePixelRatio: number,
-    onContextLost?: EventListener
+    private readonly onContextLost?: EventListener
   ) {
     if (
-      ChartUtils.isWebGl2OffscreenCanvasSupported() &&
+      typeof OffscreenCanvas !== 'undefined' &&
       canvas instanceof OffscreenCanvas
     ) {
       // THREE.js require the style object which Offscreen canvas lacks.
@@ -503,7 +503,19 @@ export class ThreeRenderer implements ObjectRenderer<CacheValue> {
   }
 
   dispose() {
+    // This chart owns its canvas. Unsubscribe before intentional loss so a
+    // retired chart never asks its host to create a replacement.
+    if (this.onContextLost) {
+      this.renderer.domElement.removeEventListener(
+        'webglcontextlost',
+        this.onContextLost
+      );
+    }
+    const gl = this.renderer.getContext();
     this.renderer.dispose();
+    if (!gl.isContextLost()) {
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+    }
   }
 }
 

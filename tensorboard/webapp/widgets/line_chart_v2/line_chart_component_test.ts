@@ -784,7 +784,8 @@ describe('line_chart_v2/line_chart test', () => {
       return chartBefore !== chartAfter && !!chartAfter;
     }
 
-    it('does not recover the renderer by default', () => {
+    it('recovers on the next frame without waiting for new data', () => {
+      const raf = spyOn(window, 'requestAnimationFrame').and.returnValue(42);
       const fixture = createComponent({
         seriesData: [buildSeries({id: 'foo'})],
         seriesMetadataMap: {foo: buildMetadata({id: 'foo', visible: true})},
@@ -801,6 +802,24 @@ describe('line_chart_v2/line_chart test', () => {
       expect(didChartRendererRecover(fixture, chartBefore)).toBe(false);
       expect(disposeSpy).toHaveBeenCalledTimes(1);
       expectChartUpdateSpiesToHaveBeenCalledTimes(1);
+      raf.calls.mostRecent().args[0](0);
+      expect(didChartRendererRecover(fixture, chartBefore)).toBe(true);
+      expectChartUpdateSpiesToHaveBeenCalledTimes(2);
+    });
+
+    it('cancels pending chart recovery on destruction', () => {
+      spyOn(window, 'requestAnimationFrame').and.returnValue(42);
+      const cancel = spyOn(window, 'cancelAnimationFrame');
+      const fixture = createComponent({
+        seriesData: [buildSeries({id: 'foo'})],
+        seriesMetadataMap: {foo: buildMetadata({id: 'foo', visible: true})},
+        yScaleType: ScaleType.LINEAR,
+      });
+      fixture.detectChanges();
+      fixture.componentInstance.chart.triggerContextLostForTest();
+      fixture.destroy();
+      expect(cancel).toHaveBeenCalledWith(42);
+      expect(disposeSpy).toHaveBeenCalledTimes(1);
     });
 
     it('does not recover the renderer when disabling updates', () => {
